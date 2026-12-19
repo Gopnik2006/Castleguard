@@ -17,6 +17,9 @@ public class Effects : MonoBehaviour
     public AudioClip waveClip;
     public AudioClip winClip;
     public AudioClip loseClip;
+    public AudioClip healClip;
+    public AudioClip abilityClip;
+    public AudioClip denyClip;
 
     [Header("Ustawienia")]
     [Range(0f, 1f)] public float volume = 0.8f;
@@ -47,6 +50,9 @@ public class Effects : MonoBehaviour
         if (waveClip == null) waveClip = MakeHorn();
         if (winClip == null) winClip = MakeWin();
         if (loseClip == null) loseClip = MakeLose();
+        if (healClip == null) healClip = MakeChime();
+        if (abilityClip == null) abilityClip = MakePowerUp();
+        if (denyClip == null) denyClip = MakeDeny();
     }
 
     void OnDestroy()
@@ -89,6 +95,32 @@ public class Effects : MonoBehaviour
     public static void PlayWave() { if (Instance != null) Instance.Sfx2D(Instance.waveClip); }
     public static void PlayWin() { if (Instance != null) Instance.Sfx2D(Instance.winClip); }
     public static void PlayLose() { if (Instance != null) Instance.Sfx2D(Instance.loseClip); }
+
+    // --- zdolności (AbilityManager)
+
+    /// Dźwięk użycia zdolności.
+    public static void PlayAbilityUse() { if (Instance != null) Instance.Sfx2D(Instance.abilityClip); }
+
+    /// Dźwięk "jeszcze nie gotowe".
+    public static void PlayDeny() { if (Instance != null) Instance.Sfx2D(Instance.denyClip); }
+
+    /// Zielone iskry i dzwonek przy leczeniu zamku.
+    public static void PlayHeal(Vector3 pos, float size)
+    {
+        if (Instance == null) return;
+        Instance.Burst(pos, new Color(0.35f, 1f, 0.5f, 1f), size, 60);
+        Instance.Burst(pos, new Color(0.8f, 1f, 0.85f, 0.8f), size * 0.6f, 25);
+        Instance.Sfx2D(Instance.healClip);
+    }
+
+    /// Wybuch zniszczonego wroga (bez wibracji kontrolerów).
+    public static void PlayEnemyDestroyed(Vector3 pos, float size)
+    {
+        if (Instance == null) return;
+        Instance.Burst(pos, new Color(0.95f, 0.5f, 0.2f, 1f), size * 2f, 35);
+        Instance.Burst(pos, new Color(0.4f, 0.38f, 0.36f, 0.9f), size * 2.4f, 18);
+        Instance.Sfx(Instance.castleHitClip, pos, 0.7f);
+    }
 
     /// Smuga ognia za obiektem (np. meteorytem).
     public static void AttachTrail(GameObject target, Color color, float size)
@@ -270,6 +302,43 @@ public class Effects : MonoBehaviour
         var clip = AudioClip.Create(name, n, 1, SampleRate, false);
         clip.SetData(data, 0);
         return clip;
+    }
+
+    static AudioClip MakeChime()
+    {
+        float[] notes = { 659f, 784f, 988f, 1319f };
+        const float step = 0.09f;
+        return Make("chime", 0.9f, t =>
+        {
+            int k = Mathf.Min(notes.Length - 1, (int)(t / step));
+            float tt = t - k * step;
+            float decay = k == notes.Length - 1 ? 4f : 9f;
+            return Mathf.Sin(Mathf.PI * 2f * notes[k] * t) * Mathf.Exp(-tt * decay) * 0.8f;
+        });
+    }
+
+    static AudioClip MakePowerUp()
+    {
+        float phase = 0f;
+        const float dur = 0.45f;
+        return Make("powerUp", dur, t =>
+        {
+            float f = Mathf.Lerp(180f, 720f, t / dur);
+            phase += Mathf.PI * 2f * f / SampleRate;
+            float env = Mathf.Clamp01(t / 0.03f) * Mathf.Exp(-Mathf.Max(0f, t - 0.25f) * 10f);
+            return (Mathf.Sin(phase) * 0.7f + Mathf.Sin(phase * 2f) * 0.25f) * env;
+        });
+    }
+
+    static AudioClip MakeDeny()
+    {
+        float phase = 0f;
+        return Make("deny", 0.18f, t =>
+        {
+            phase += Mathf.PI * 2f * 140f / SampleRate;
+            float sq = Mathf.Sin(phase) >= 0f ? 0.5f : -0.5f;
+            return sq * Mathf.Exp(-t * 14f);
+        });
     }
 
     static AudioClip MakeClang()

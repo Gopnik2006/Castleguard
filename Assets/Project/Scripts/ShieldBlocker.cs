@@ -13,6 +13,10 @@ public class ShieldBlocker : MonoBehaviour
     [Range(0.05f, 1f)] public float thicknessRatio = 0.3f;
     public float sizeMultiplier = 1.1f;
 
+    [Header("Przezroczystość")]
+    [Tooltip("1 = pełna tarcza, mniej = bardziej przezroczysta. Działa w URP (Lit/Simple Lit/Unlit).")]
+    [Range(0.1f, 1f)] public float opacity = 0.65f;
+
     [Header("Wibracje")]
     public float baseAmplitude = 0.35f;
     public float amplitudePerDamage = 0.04f;
@@ -27,10 +31,68 @@ public class ShieldBlocker : MonoBehaviour
         rb.useGravity = false;
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
 
-        haptics = GetComponentInParent<HapticImpulsePlayer>();
-        if (haptics == null) haptics = transform.root.GetComponentInChildren<HapticImpulsePlayer>();
+        haptics = FindHaptics();
 
         if (autoFitCollider && !HasUsableCollider()) FitCollider();
+
+        ApplyOpacity();
+    }
+
+    /// Robi materiały tarczy półprzezroczystymi (kopie materiałów tylko dla tej tarczy, assety zostają bez zmian).
+    /// Uwaga do builda na gogle: ustaw też w materiałach Wood/Metal "Surface Type = Transparent" w Inspectorze,
+    /// żeby Unity na pewno dołączył wariant shadera.
+    void ApplyOpacity()
+    {
+        if (opacity >= 0.999f) return;
+
+        foreach (var r in GetComponentsInChildren<Renderer>(true))
+        {
+            foreach (var m in r.materials)   // .materials tworzy kopie przypisane do tego renderera
+            {
+                if (m == null) continue;
+
+                if (m.HasProperty("_Surface"))   // URP: Surface Type -> Transparent (Alpha)
+                {
+                    m.SetOverrideTag("RenderType", "Transparent");
+                    m.SetFloat("_Surface", 1f);
+                    m.SetFloat("_Blend", 0f);
+                    m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                    m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                    m.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
+                    m.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                    m.SetFloat("_ZWrite", 0f);
+                    m.DisableKeyword("_ALPHATEST_ON");
+                    m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+                    m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                    m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                    m.SetShaderPassEnabled("DepthOnly", false);
+                }
+
+                if (m.HasProperty("_BaseColor"))
+                {
+                    Color c = m.GetColor("_BaseColor");
+                    c.a = opacity;
+                    m.SetColor("_BaseColor", c);
+                }
+                else if (m.HasProperty("_Color"))
+                {
+                    Color c = m.GetColor("_Color");
+                    c.a = opacity;
+                    m.SetColor("_Color", c);
+                }
+            }
+        }
+    }
+
+    // najbliższy HapticImpulsePlayer w górę hierarchii, żeby lewa tarcza wibrowała lewą ręką, a prawa prawą
+    HapticImpulsePlayer FindHaptics()
+    {
+        for (Transform t = transform; t != null; t = t.parent)
+        {
+            var h = t.GetComponentInChildren<HapticImpulsePlayer>();
+            if (h != null) return h;
+        }
+        return null;
     }
 
     /// Wywoływane przez Projectile po zablokowaniu pocisku.

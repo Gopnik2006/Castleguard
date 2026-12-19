@@ -28,6 +28,7 @@ public class EnemySpawner : MonoBehaviour
     readonly List<EnemyLauncher> heavy = new List<EnemyLauncher>();
     readonly List<EnemyLauncher> archers = new List<EnemyLauncher>();
     int heavyTotal;
+    float spawnResumeTime;              // do tego czasu nie pojawiają się nowi wrogowie (po zdolności "zniszcz wszystkich")
 
     Vector3 Center { get { return spawnArea != null ? spawnArea.position : transform.position; } }
 
@@ -44,9 +45,32 @@ public class EnemySpawner : MonoBehaviour
         Cleanup(heavy);
         Cleanup(archers);
 
+        if (Time.time < spawnResumeTime) return;   // chwila spokoju po zniszczeniu wszystkich wrogów
+
         bool ready = gm.State == GameState.Ready;
         Maintain(heavy, ready ? 0 : gm.CurrentEnemies, SpawnHeavy);
         Maintain(archers, ready ? 0 : gm.CurrentArchers, SpawnArcher);
+    }
+
+    /// Niszczy wszystkich wrogów na scenie (katapulty, armaty, łuczników) i wstrzymuje pojawianie się nowych
+    /// na 'respawnDelay' sekund. Zwraca liczbę zniszczonych wrogów. Pociski, które już lecą, nie są usuwane.
+    public int DestroyAllEnemies(float respawnDelay)
+    {
+        int count = 0;
+
+        foreach (var launcher in FindObjectsByType<EnemyLauncher>(FindObjectsSortMode.None))
+        {
+            if (launcher == null) continue;
+
+            Effects.PlayEnemyDestroyed(launcher.transform.position + Vector3.up * placeholderScale, placeholderScale);
+            Destroy(launcher.transform.root.gameObject);
+            count++;
+        }
+
+        heavy.Clear();
+        archers.Clear();
+        spawnResumeTime = Time.time + Mathf.Max(0f, respawnDelay);
+        return count;
     }
 
     // usuń wrogów, którzy skończyli strzelać (model znika po chwili)

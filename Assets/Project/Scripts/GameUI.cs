@@ -22,7 +22,7 @@ public class GameUI : MonoBehaviour
     Font font;
     Canvas canvas;
     Text hpText, waveText, timerText, blockText, bannerText;
-    Text titleText, enemyLabel, archerLabel, meteorLabel, primaryLabel;
+    Text titleText, enemyLabel, archerLabel, meteorLabel, heightLabel, primaryLabel;
     Text resultTitle, resultStats;
     RectTransform hpFill;
     Image hpFillImage;
@@ -105,6 +105,7 @@ public class GameUI : MonoBehaviour
         enemyLabel.text = "Katapulty i armaty na starcie: " + GameManager.EnemyCount;
         archerLabel.text = "Łucznicy na starcie: " + GameManager.ArcherCount;
         meteorLabel.text = "Meteoryty na minutę (start): " + GameManager.MeteorsPerMinute;
+        heightLabel.text = "Wysokość gracza: " + Mathf.RoundToInt(PlayerHeightCalibrator.TargetHeight * 100f) + " cm   (A / X / Menu = ustaw)";
 
         // baner fali: znika płynnie
         if (bannerTimer > 0f)
@@ -158,6 +159,12 @@ public class GameUI : MonoBehaviour
             "Rekord: " + Mathf.Max(GameManager.BestScore, gm.Score);
     }
 
+    /// Ustawia panel ponownie przed graczem (wywoływane po kalibracji wysokości).
+    public void RefreshPlacement()
+    {
+        if (canvas != null) PlaceInFront();
+    }
+
     void PlaceInFront()
     {
         if (playerCamera == null) return;
@@ -206,24 +213,30 @@ public class GameUI : MonoBehaviour
         menu.gameObject.AddComponent<Image>().color = PanelColor;
         menuPanel = menu.gameObject;
 
-        titleText = MakeText(menu, "", 44, V(0f, 0.87f), V(1f, 1f), TextAnchor.MiddleCenter);
+        titleText = MakeText(menu, "", 44, V(0f, 0.89f), V(1f, 1f), TextAnchor.MiddleCenter);
 
-        enemyLabel = MakeText(menu, "", 26, V(0.05f, 0.76f), V(0.95f, 0.86f), TextAnchor.MiddleLeft);
-        MakeSlider(menu, V(0.05f, 0.67f), V(0.95f, 0.76f), 0, 6, GameManager.EnemyCount,
+        enemyLabel = MakeText(menu, "", 24, V(0.05f, 0.79f), V(0.95f, 0.88f), TextAnchor.MiddleLeft);
+        MakeSlider(menu, V(0.05f, 0.725f), V(0.95f, 0.79f), 0, 6, GameManager.EnemyCount,
                    v => GameManager.EnemyCount = (int)v);
 
-        archerLabel = MakeText(menu, "", 26, V(0.05f, 0.56f), V(0.95f, 0.66f), TextAnchor.MiddleLeft);
-        MakeSlider(menu, V(0.05f, 0.47f), V(0.95f, 0.56f), 0, 6, GameManager.ArcherCount,
+        archerLabel = MakeText(menu, "", 24, V(0.05f, 0.625f), V(0.95f, 0.715f), TextAnchor.MiddleLeft);
+        MakeSlider(menu, V(0.05f, 0.56f), V(0.95f, 0.625f), 0, 6, GameManager.ArcherCount,
                    v => GameManager.ArcherCount = (int)v);
 
-        meteorLabel = MakeText(menu, "", 26, V(0.05f, 0.36f), V(0.95f, 0.46f), TextAnchor.MiddleLeft);
-        MakeSlider(menu, V(0.05f, 0.27f), V(0.95f, 0.36f), 0, 30, GameManager.MeteorsPerMinute,
+        meteorLabel = MakeText(menu, "", 24, V(0.05f, 0.46f), V(0.95f, 0.55f), TextAnchor.MiddleLeft);
+        MakeSlider(menu, V(0.05f, 0.395f), V(0.95f, 0.46f), 0, 30, GameManager.MeteorsPerMinute,
                    v => GameManager.MeteorsPerMinute = (int)v);
 
-        var primary = MakeButton(menu, "START", V(0.05f, 0.04f), V(0.48f, 0.22f),
+        // wysokość gracza w cm; sama wartość jest tylko zapamiętywana, ustawia ją przycisk A / X na kontrolerze
+        heightLabel = MakeText(menu, "", 24, V(0.05f, 0.295f), V(0.95f, 0.385f), TextAnchor.MiddleLeft);
+        MakeSlider(menu, V(0.05f, 0.23f), V(0.95f, 0.295f), 100, 220,
+                   Mathf.RoundToInt(PlayerHeightCalibrator.TargetHeight * 100f),
+                   v => PlayerHeightCalibrator.TargetHeight = v / 100f);
+
+        var primary = MakeButton(menu, "START", V(0.05f, 0.03f), V(0.48f, 0.2f),
                                  () => GameManager.Instance.StartOrResume(), out primaryLabel);
         primaryButton = primary.gameObject;
-        MakeButton(menu, "RESET", V(0.52f, 0.04f), V(0.95f, 0.22f),
+        MakeButton(menu, "RESET", V(0.52f, 0.03f), V(0.95f, 0.2f),
                    () => GameManager.Instance.ResetGame(), out unused);
 
         // --- Ekran końca gry
