@@ -1,15 +1,15 @@
 using UnityEngine;
 
 /// Spuszcza meteoryty pod kątem na zamek, tylko z kierunku, w którym stoi gracz.
-/// Ilość na minutę ustawia się w menu. Powieś na "Spawner".
+/// Ilość na minutę rośnie z każdą falą (GameManager.CurrentMeteorsPerMinute). Powieś na "Spawner".
 public class MeteorSpawner : MonoBehaviour
 {
     public CastleHealth castle;
     public GameObject meteorPrefab;       // opcjonalnie (ze Rigidbody lub bez)
 
     [Header("Tor lotu")]
-    public float spawnHeight = 200f;      // wysokość startu nad celem
-    public float horizontalDistance = 300f; // odległość w poziomie => kąt spadania = atan(wysokość / odległość)
+    public float spawnHeight = 200f;
+    public float horizontalDistance = 300f; // kąt spadania = atan(wysokość / odległość)
     public float speed = 45f;
     [Range(0f, 1f)] public float impactSpread = 0.6f;
 
@@ -23,6 +23,7 @@ public class MeteorSpawner : MonoBehaviour
     public float scale = 6f;
     public float damage = 15f;
     public Color color = new Color(1f, 0.45f, 0.1f);
+    public bool fireTrail = true;         // smuga ognia za meteorytem
 
     float timer = 3f;
 
@@ -37,7 +38,7 @@ public class MeteorSpawner : MonoBehaviour
         var gm = GameManager.Instance;
         if (gm == null || castle == null || !gm.IsPlaying) return;
 
-        int perMinute = GameManager.MeteorsPerMinute;
+        int perMinute = gm.CurrentMeteorsPerMinute;
         if (perMinute <= 0) return;
 
         timer -= Time.deltaTime;
@@ -68,5 +69,7 @@ public class MeteorSpawner : MonoBehaviour
 
         var meteor = Projectile.Spawn(meteorPrefab, start, scale, color, damage, false);
         meteor.Launch((aim - start).normalized * speed);
+
+        if (fireTrail) Effects.AttachTrail(meteor.gameObject, new Color(1f, 0.55f, 0.15f, 0.9f), scale);
     }
 }

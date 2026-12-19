@@ -689,7 +689,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeteorSpawner
   castle: {fileID: 488869852}
-  meteorPrefab: {fileID: 0}
+  meteorPrefab: {fileID: 919132149155446097, guid: be16183c4a8fca242a5e2abb9fc13ab1, type: 3}
   spawnHeight: 200
   horizontalDistance: 500
   speed: 30
@@ -700,7 +700,8 @@ MonoBehaviour:
   arcWidth: 120
   scale: 6
   damage: 15
-  color: {r: 1, g: 0.45, b: 0.1, a: 1}
+  color: {r: 0.7735849, g: 0.34749812, b: 0.07662869, a: 1}
+  fireTrail: 1
 --- !u!114 &844308219
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -715,14 +716,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
   castle: {fileID: 488869852}
   catapultPrefab: {fileID: 0}
-  cannonPrefab: {fileID: 0}
-  minRadius: 120
-  maxRadius: 400
-  facePlayer: 1
-  facingTarget: {fileID: 0}
-  arcCenterAngle: 0
-  arcWidth: 90
+  cannonPrefab: {fileID: 919132149155446097, guid: 3694f55409e817b488a9f02e7cfc8081, type: 3}
+  archerPrefab: {fileID: 8554242405818511765, guid: 6f26bd33f7e18694583d891eb4c5f282, type: 3}
+  spawnArea: {fileID: 0}
+  spawnRadius: 120
+  innerRadius: 0
+  minSpacing: 15
   shotsPerEnemy: 5
+  shotsPerArcher: 8
   leaveDelay: 1.5
   placeholderScale: 4
 --- !u!4 &844308220
@@ -734,7 +735,64 @@ Transform:
   m_GameObject: {fileID: 844308217}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 501.6532, y: 39.57459, z: 375.7415}
+  m_LocalPosition: {x: 501.6532, y: 10, z: 646}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &996206745
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 996206747}
+  - component: {fileID: 996206746}
+  m_Layer: 0
+  m_Name: Effects
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &996206746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 996206745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b511c307eedba674c89a21ec1798cd4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Effects
+  particleMaterial: {fileID: 0}
+  blockClip: {fileID: 0}
+  castleHitClip: {fileID: 0}
+  groundHitClip: {fileID: 0}
+  launchClip: {fileID: 0}
+  waveClip: {fileID: 0}
+  winClip: {fileID: 0}
+  loseClip: {fileID: 0}
+  volume: 0.8
+  minAudioDistance: 40
+  maxAudioDistance: 1500
+  effectScale: 1
+  rumbleOnCastleHit: 1
+--- !u!4 &996206747
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 996206745}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 504.5644, y: 0, z: 531.9392}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -770,7 +828,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   castle: {fileID: 488869852}
-  winTime: 120
+  totalWaves: 6
+  waveDuration: 20
+  enemiesPerWave: 1
+  archersPerWave: 1
+  meteorsPerWave: 4
+  difficultyPerWave: 0.2
+  maxEnemies: 10
+  maxArchers: 10
+  maxMeteorsPerMinute: 60
 --- !u!4 &1005174571
 Transform:
   m_ObjectHideFlags: 0
@@ -903,6 +969,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b87d81b598e28eb4aae6fb16d04d44f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShieldBlocker
+  autoFitCollider: 1
+  thicknessRatio: 0.3
+  sizeMultiplier: 1.1
+  baseAmplitude: 0.35
+  amplitudePerDamage: 0.04
+  duration: 0.15
 --- !u!54 &1643210043
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -1875,3 +1947,4 @@ SceneRoots:
   - {fileID: 844308220}
   - {fileID: 1307259565}
   - {fileID: 616525606}
+  - {fileID: 996206747}

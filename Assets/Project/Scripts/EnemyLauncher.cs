@@ -1,18 +1,24 @@
 using UnityEngine;
 
-/// Katapulta / armata. Strzela po paraboli tak, żeby pocisk doleciał w zamek po 'flightTime' sekundach.
-/// Po 'shotsBeforeLeave' strzałach przestaje strzelać i jest oznaczona jako Finished (EnemySpawner ją usuwa i stawia nową).
+/// Katapulta, armata albo łucznik. Strzela po paraboli tak, żeby pocisk doleciał w zamek po 'flightTime' sekundach.
+/// Z każdą falą strzela szybciej (GameManager.Difficulty).
+/// Po 'shotsBeforeLeave' strzałach przestaje strzelać i jest oznaczony jako Finished
+/// (EnemySpawner usuwa go i stawia nowego).
 public class EnemyLauncher : MonoBehaviour
 {
     public CastleHealth target;
     public Transform muzzle;
-    public GameObject projectilePrefab;   // puste = zwykła kula
+    public GameObject projectilePrefab;   // puste = zwykła kula albo prosta strzała
 
-    public float flightTime = 3f;         // armata ~2, katapulta ~4 (wyższy łuk)
+    [Header("Rodzaj pocisku")]
+    public bool arrow;                    // true = łucznik (strzała obracana w kierunku lotu)
+
+    [Header("Strzelanie")]
+    public float flightTime = 3f;         // armata ~2, katapulta ~4, łucznik ~1.4
     public Vector2 fireInterval = new Vector2(4f, 8f);
-    [Range(0f, 1f)] public float aimSpread = 0.5f;   // rozrzut celowania (ułamek promienia zamku)
+    [Range(0f, 1f)] public float aimSpread = 0.5f;
     public float damage = 5f;
-    public float projectileScale = 3f;
+    public float projectileScale = 3f;    // kula: średnica, strzała: długość
     public Color projectileColor = Color.black;
 
     [Header("Limit strzałów")]
@@ -32,7 +38,7 @@ public class EnemyLauncher : MonoBehaviour
     {
         if (Finished || target == null || GameManager.Instance == null || !GameManager.Instance.IsPlaying) return;
 
-        timer -= Time.deltaTime;
+        timer -= Time.deltaTime * GameManager.Instance.Difficulty;
         if (timer <= 0f)
         {
             Fire();
@@ -48,8 +54,12 @@ public class EnemyLauncher : MonoBehaviour
         // v = d/t - 0.5 * g * t
         Vector3 velocity = (aim - start) / flightTime - 0.5f * Physics.gravity * flightTime;
 
-        var p = Projectile.Spawn(projectilePrefab, start, projectileScale, projectileColor, damage, true);
+        Projectile p = arrow
+            ? Projectile.SpawnArrow(projectilePrefab, start, projectileScale, projectileColor, damage)
+            : Projectile.Spawn(projectilePrefab, start, projectileScale, projectileColor, damage, true);
         p.Launch(velocity);
+
+        Effects.PlayLaunch(start, arrow ? 0.6f : projectileScale);
 
         shotsFired++;
         if (shotsFired >= shotsBeforeLeave) Finished = true;

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// Pocisk (kula z katapulty/armaty) albo meteoryt. Tworzony przez EnemyLauncher i MeteorSpawner.
+/// Pocisk: kula (katapulta/armata), strzała (łucznik) albo meteoryt.
 /// Oprócz zwykłych kolizji sprawdza całą trasę lotu między klatkami fizyki (SphereCast),
 /// dzięki czemu szybki pocisk nie przelatuje przez cienką tarczę.
 [RequireComponent(typeof(Rigidbody))]
@@ -9,7 +9,11 @@ public class Projectile : MonoBehaviour
     public float damage = 5f;
     public float lifetime = 25f;
     public GameObject hitEffect;
-    [Range(0.1f, 1f)] public float sweepRadiusFactor = 0.5f;   // ułamek promienia pocisku użyty do sprawdzania trasy
+    [Range(0.1f, 1f)] public float sweepRadiusFactor = 0.5f;
+    public float effectSize = 3f;          // wielkość efektów cząsteczkowych przy trafieniu
+    public bool alignToVelocity;           // strzały: obracaj w kierunku lotu
+
+    public static bool LogHits = false;    // true = wypisuje w Console, w co trafił pocisk
 
     Rigidbody rb;
     Vector3 lastPos;
@@ -32,6 +36,36 @@ public class Projectile : MonoBehaviour
             go.GetComponent<Renderer>().material.color = color;
         }
 
+        var p = Setup(go, damage, useGravity);
+        p.effectSize = scale;
+        return p;
+    }
+
+    /// Strzała: długi, cienki pocisk obracany zgodnie z kierunkiem lotu. 'length' = długość strzały.
+    public static Projectile SpawnArrow(GameObject prefab, Vector3 position, float length, Color color, float damage)
+    {
+        GameObject go;
+        if (prefab != null)
+        {
+            go = Instantiate(prefab, position, Quaternion.identity);
+        }
+        else
+        {
+            go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.transform.position = position;
+            go.transform.localScale = new Vector3(length * 0.06f, length * 0.06f, length);
+            go.GetComponent<Renderer>().material.color = color;
+        }
+
+        var p = Setup(go, damage, true);
+        p.alignToVelocity = true;
+        p.sweepRadiusFactor = 0.25f;
+        p.effectSize = Mathf.Max(0.5f, length * 0.25f);
+        return p;
+    }
+
+    static Projectile Setup(GameObject go, float damage, bool useGravity)
+    {
         var body = go.GetComponent<Rigidbody>();
         if (body == null) body = go.AddComponent<Rigidbody>();
         body.useGravity = useGravity;
@@ -45,6 +79,8 @@ public class Projectile : MonoBehaviour
 
     public void Launch(Vector3 velocity)
     {
+        if (alignToVelocity && velocity.sqrMagnitude > 0.01f)
+            transform.rotation = Quaternion.LookRotation(velocity);
         GetComponent<Rigidbody>().linearVelocity = velocity;
     }
 
@@ -69,6 +105,12 @@ public class Projectile : MonoBehaviour
     void FixedUpdate()
     {
         if (done) return;
+
+        if (alignToVelocity && rb.linearVelocity.sqrMagnitude > 0.1f)
+        {
+            rb.angularVelocity = Vector3.zero;
+            rb.rotation = Quaternion.LookRotation(rb.linearVelocity);
+        }
 
         Vector3 pos = rb.position;
         Vector3 delta = pos - lastPos;
@@ -108,15 +150,28 @@ public class Projectile : MonoBehaviour
     void Resolve(Collider other, Vector3 point)
     {
         done = true;
+        if (LogHits) Debug.Log("Projectile hit: " + other.name + " (root: " + other.transform.root.name + ")");
 
-        if (other.GetComponentInParent<ShieldBlocker>() != null)
+        var shield = other.GetComponentInParent<ShieldBlocker>();
+        if (shield != null)
         {
             if (GameManager.Instance != null) GameManager.Instance.AddBlock();
+            shield.OnBlocked(damage);
+            Effects.PlayBlock(point, effectSize);
         }
         else
         {
             var castle = other.GetComponentInParent<CastleHealth>();
-            if (castle != null) castle.TakeDamage(damage);
+            if (castle != null)
+            {
+                castle.TakeDamage(damage);
+                if (GameManager.Instance != null) GameManager.Instance.AddCastleHit();
+                Effects.PlayCastleHit(point, effectSize);
+            }
+            else
+            {
+                Effects.PlayGroundHit(point, effectSize);
+            }
         }
 
         if (hitEffect != null) Instantiate(hitEffect, point, Quaternion.identity);
