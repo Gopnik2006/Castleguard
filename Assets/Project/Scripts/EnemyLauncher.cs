@@ -7,7 +7,7 @@ using UnityEngine;
 public class EnemyLauncher : MonoBehaviour
 {
     public CastleHealth target;
-    public Transform muzzle;
+    public Transform muzzle;              // miejsce wylotu pocisku (opcjonalnie); puste = góra modelu
     public GameObject projectilePrefab;   // puste = zwykła kula albo prosta strzała
 
     [Header("Rodzaj pocisku")]
@@ -28,10 +28,12 @@ public class EnemyLauncher : MonoBehaviour
 
     int shotsFired;
     float timer;
+    Vector3 fallbackMuzzleLocal;
 
     void Start()
     {
         timer = Random.Range(1f, fireInterval.y);
+        if (muzzle == null) fallbackMuzzleLocal = ComputeFallbackMuzzle();
     }
 
     void Update()
@@ -41,14 +43,14 @@ public class EnemyLauncher : MonoBehaviour
         timer -= Time.deltaTime * GameManager.Instance.Difficulty;
         if (timer <= 0f)
         {
-            Fire();
             timer = Random.Range(fireInterval.x, fireInterval.y);
+            Fire();
         }
     }
 
     void Fire()
     {
-        Vector3 start = muzzle != null ? muzzle.position : transform.position + Vector3.up * 2f;
+        Vector3 start = muzzle != null ? muzzle.position : transform.TransformPoint(fallbackMuzzleLocal);
         Vector3 aim = target.Center + Random.insideUnitSphere * target.Radius * aimSpread;
 
         // v = d/t - 0.5 * g * t
@@ -63,5 +65,19 @@ public class EnemyLauncher : MonoBehaviour
 
         shotsFired++;
         if (shotsFired >= shotsBeforeLeave) Finished = true;
+    }
+
+    // gdy nie ustawiono Muzzle: góra modelu, lekko do przodu (w stronę zamku)
+    Vector3 ComputeFallbackMuzzle()
+    {
+        var renderers = GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0) return Vector3.up * 2f;
+
+        Bounds b = renderers[0].bounds;
+        foreach (var r in renderers) b.Encapsulate(r.bounds);
+
+        Vector3 top = b.center + Vector3.up * b.extents.y
+                      + transform.forward * Mathf.Min(b.extents.x, b.extents.z) * 0.5f;
+        return transform.InverseTransformPoint(top);
     }
 }

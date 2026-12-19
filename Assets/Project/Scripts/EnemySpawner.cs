@@ -153,7 +153,11 @@ public class EnemySpawner : MonoBehaviour
         {
             var go = Instantiate(prefab, pos, rot);
             launcher = go.GetComponentInChildren<EnemyLauncher>();
-            if (launcher == null) launcher = go.AddComponent<EnemyLauncher>();
+            if (launcher == null)
+            {
+                launcher = go.AddComponent<EnemyLauncher>();
+                ApplyHeavyDefaults(launcher, cannon);   // prefab bez własnego EnemyLauncher dostaje typowe wartości
+            }
         }
         else
         {
@@ -175,7 +179,11 @@ public class EnemySpawner : MonoBehaviour
         {
             var go = Instantiate(archerPrefab, pos, rot);
             launcher = go.GetComponentInChildren<EnemyLauncher>();
-            if (launcher == null) launcher = go.AddComponent<EnemyLauncher>();
+            if (launcher == null)
+            {
+                launcher = go.AddComponent<EnemyLauncher>();
+                ApplyArcherDefaults(launcher);
+            }
         }
         else
         {
@@ -215,11 +223,28 @@ public class EnemySpawner : MonoBehaviour
 
         var launcher = root.AddComponent<EnemyLauncher>();
         launcher.muzzle = muzzle;
+        ApplyHeavyDefaults(launcher, cannon);
+        return launcher;
+    }
+
+    // typowe wartości katapulty / armaty (używane dla modeli zastępczych i prefabów bez własnego EnemyLauncher)
+    static void ApplyHeavyDefaults(EnemyLauncher launcher, bool cannon)
+    {
         launcher.flightTime = cannon ? 2.2f : 3.8f;
         launcher.damage = cannon ? 4f : 7f;
         launcher.projectileScale = cannon ? 2.5f : 4f;
         launcher.projectileColor = cannon ? new Color(0.1f, 0.1f, 0.1f) : new Color(0.45f, 0.4f, 0.35f);
-        return launcher;
+    }
+
+    static void ApplyArcherDefaults(EnemyLauncher launcher)
+    {
+        launcher.arrow = true;
+        launcher.flightTime = 1.4f;
+        launcher.fireInterval = new Vector2(1.5f, 3.2f);
+        launcher.aimSpread = 0.7f;
+        launcher.damage = 2f;
+        launcher.projectileScale = 5f;   // długość strzały
+        launcher.projectileColor = new Color(0.55f, 0.4f, 0.2f);
     }
 
     EnemyLauncher BuildArcherPlaceholder(Vector3 pos, Quaternion rot)
@@ -248,13 +273,7 @@ public class EnemySpawner : MonoBehaviour
 
         var launcher = root.AddComponent<EnemyLauncher>();
         launcher.muzzle = muzzle;
-        launcher.arrow = true;
-        launcher.flightTime = 1.4f;
-        launcher.fireInterval = new Vector2(1.5f, 3.2f);
-        launcher.aimSpread = 0.7f;
-        launcher.damage = 2f;
-        launcher.projectileScale = 5f;   // długość strzały
-        launcher.projectileColor = new Color(0.55f, 0.4f, 0.2f);
+        ApplyArcherDefaults(launcher);
         return launcher;
     }
 

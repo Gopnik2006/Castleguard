@@ -658,89 +658,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &844308217
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 844308220}
-  - component: {fileID: 844308219}
-  - component: {fileID: 844308218}
-  m_Layer: 0
-  m_Name: Spawner
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &844308218
+--- !u!114 &844308219 stripped
 MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 417749322674659875, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
+  m_PrefabInstance: {fileID: 698919305216423813}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 844308217}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f66c67caf8a1c4d47a5c850cd87e1e5d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MeteorSpawner
-  castle: {fileID: 488869852}
-  meteorPrefab: {fileID: 919132149155446097, guid: be16183c4a8fca242a5e2abb9fc13ab1, type: 3}
-  spawnHeight: 200
-  horizontalDistance: 500
-  speed: 30
-  impactSpread: 0.6
-  facePlayer: 1
-  facingTarget: {fileID: 0}
-  arcCenterAngle: 0
-  arcWidth: 120
-  scale: 6
-  damage: 15
-  color: {r: 0.7735849, g: 0.34749812, b: 0.07662869, a: 1}
-  fireTrail: 1
---- !u!114 &844308219
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 844308217}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a205430af22750048bf6240934f1fd0e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
-  castle: {fileID: 488869852}
-  catapultPrefab: {fileID: 0}
-  cannonPrefab: {fileID: 919132149155446097, guid: 3694f55409e817b488a9f02e7cfc8081, type: 3}
-  archerPrefab: {fileID: 8554242405818511765, guid: 6f26bd33f7e18694583d891eb4c5f282, type: 3}
-  spawnArea: {fileID: 0}
-  spawnRadius: 120
-  innerRadius: 0
-  minSpacing: 15
-  shotsPerEnemy: 5
-  shotsPerArcher: 8
-  leaveDelay: 1.5
-  placeholderScale: 4
---- !u!4 &844308220
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 844308217}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 501.6532, y: 10, z: 646}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &996206745
 GameObject:
   m_ObjectHideFlags: 0
@@ -778,6 +706,9 @@ MonoBehaviour:
   waveClip: {fileID: 0}
   winClip: {fileID: 0}
   loseClip: {fileID: 0}
+  healClip: {fileID: 0}
+  abilityClip: {fileID: 0}
+  denyClip: {fileID: 0}
   volume: 0.8
   minAudioDistance: 40
   maxAudioDistance: 1500
@@ -972,6 +903,7 @@ MonoBehaviour:
   autoFitCollider: 1
   thicknessRatio: 0.3
   sizeMultiplier: 1.1
+  opacity: 0.65
   baseAmplitude: 0.35
   amplitudePerDamage: 0.04
   duration: 0.15
@@ -1595,6 +1527,101 @@ MonoBehaviour:
     m_InputActionReference: {fileID: 0}
     m_ObjectReferenceObject: {fileID: 0}
     m_ManualValue: 0
+--- !u!1 &1964688334 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5444305615358196605, guid: 0bfffe2c073fb884a9ffb5bacdc1b7e2, type: 3}
+  m_PrefabInstance: {fileID: 3347064187868943496}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1964688337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1964688334}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1571332808008714fa440ad380763232, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityManager
+  rightController: {fileID: 1740848635}
+  shieldTemplate: {fileID: 1643210042}
+  castle: {fileID: 488869852}
+  enemySpawner: {fileID: 844308219}
+  head: {fileID: 262035701}
+  shieldDuration: 10
+  shieldCooldown: 30
+  healFraction: 0.25
+  healCooldown: 30
+  wipeCooldown: 30
+  wipeRespawnDelay: 8
+  cycleAction: {fileID: 0}
+  useAction: {fileID: 0}
+--- !u!1001 &698919305216423813
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 417749322674659875, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
+      propertyPath: castle
+      value: 
+      objectReference: {fileID: 488869852}
+    - target: {fileID: 5235296787640381054, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 501.6532
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235296787640381054, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235296787640381054, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 646
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235296787640381054, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235296787640381054, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235296787640381054, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235296787640381054, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235296787640381054, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235296787640381054, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235296787640381054, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6586593022626868729, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
+      propertyPath: castle
+      value: 
+      objectReference: {fileID: 488869852}
+    - target: {fileID: 6643380970294507231, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
+      propertyPath: m_Name
+      value: Spawner
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 79a54faed2ccbaf4c9d4b66e1379036f, type: 3}
 --- !u!1001 &3347064187868943496
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1783,6 +1810,9 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5444305615358196605, guid: 0bfffe2c073fb884a9ffb5bacdc1b7e2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1964688337}
     - targetCorrespondingSourceObject: {fileID: 8314476419458694006, guid: 0bfffe2c073fb884a9ffb5bacdc1b7e2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1643210043}
@@ -1944,7 +1974,7 @@ SceneRoots:
   - {fileID: 1092971547}
   - {fileID: 3347064187868943496}
   - {fileID: 1005174571}
-  - {fileID: 844308220}
+  - {fileID: 698919305216423813}
   - {fileID: 1307259565}
   - {fileID: 616525606}
   - {fileID: 996206747}
