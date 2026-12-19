@@ -138,9 +138,9 @@ public class AbilityPanel : MonoBehaviour
             fill[i] = MakeRect("Wypełnienie", inner, new Vector2(0f, 0f), new Vector2(1f, 1f));
             fillImage[i] = fill[i].gameObject.AddComponent<Image>();
 
-            label[i] = MakeText(inner, (i + 1) + "  " + AbilityManager.Names[i], 28,
+            label[i] = MakeText(inner, (i + 1) + "  " + AbilityManager.Names[i], 20,
                                 new Vector2(0.04f, 0f), new Vector2(0.68f, 1f), TextAnchor.MiddleLeft);
-            status[i] = MakeText(inner, "", 26,
+            status[i] = MakeText(inner, "", 20,
                                  new Vector2(0.55f, 0f), new Vector2(0.97f, 1f), TextAnchor.MiddleRight);
         }
     }
