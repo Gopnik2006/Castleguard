@@ -1,9 +1,6 @@
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 
-/// Efekty cząsteczkowe, dźwięki 3D i wibracje kontrolerów.
-/// Tworzy się sam (GameManager). Wszystkie efekty i dźwięki są generowane w kodzie,
-/// więc nie trzeba żadnych assetów. Własne dźwięki i materiał można podpiąć w Inspectorze.
 public class Effects : MonoBehaviour
 {
     public static Effects Instance { get; private set; }
@@ -23,7 +20,7 @@ public class Effects : MonoBehaviour
 
     [Header("Ustawienia")]
     [Range(0f, 1f)] public float volume = 0.8f;
-    public float minAudioDistance = 40f;     // od tej odległości dźwięk zaczyna cichnąć (świat giganta jest duży)
+    public float minAudioDistance = 40f;    
     public float maxAudioDistance = 1500f;
     public float effectScale = 1f;
     public bool rumbleOnCastleHit = true;
@@ -60,8 +57,6 @@ public class Effects : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    // ------------------------------------------------------------ API (bezpieczne, gdy brak Effects)
-
     public static void PlayBlock(Vector3 pos, float size)
     {
         if (Instance == null) return;
@@ -96,15 +91,12 @@ public class Effects : MonoBehaviour
     public static void PlayWin() { if (Instance != null) Instance.Sfx2D(Instance.winClip); }
     public static void PlayLose() { if (Instance != null) Instance.Sfx2D(Instance.loseClip); }
 
-    // --- zdolności (AbilityManager)
 
-    /// Dźwięk użycia zdolności.
     public static void PlayAbilityUse() { if (Instance != null) Instance.Sfx2D(Instance.abilityClip); }
 
-    /// Dźwięk "jeszcze nie gotowe".
+
     public static void PlayDeny() { if (Instance != null) Instance.Sfx2D(Instance.denyClip); }
 
-    /// Zielone iskry i dzwonek przy leczeniu zamku.
     public static void PlayHeal(Vector3 pos, float size)
     {
         if (Instance == null) return;
@@ -113,7 +105,6 @@ public class Effects : MonoBehaviour
         Instance.Sfx2D(Instance.healClip);
     }
 
-    /// Wybuch zniszczonego wroga (bez wibracji kontrolerów).
     public static void PlayEnemyDestroyed(Vector3 pos, float size)
     {
         if (Instance == null) return;
@@ -122,14 +113,11 @@ public class Effects : MonoBehaviour
         Instance.Sfx(Instance.castleHitClip, pos, 0.7f);
     }
 
-    /// Smuga ognia za obiektem (np. meteorytem).
     public static void AttachTrail(GameObject target, Color color, float size)
     {
         if (Instance == null || target == null) return;
         Instance.CreateTrail(target.transform, color, size);
     }
-
-    // ------------------------------------------------------------ cząsteczki
 
     Material GetMaterial()
     {
@@ -256,7 +244,6 @@ public class Effects : MonoBehaviour
         ps.Play();
     }
 
-    // ------------------------------------------------------------ dźwięk
 
     void Sfx(AudioClip clip, Vector3 pos, float vol)
     {

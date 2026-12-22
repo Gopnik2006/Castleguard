@@ -2,22 +2,14 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 
-/// Trzy zdolności na prawym kontrolerze (aktywne tylko w trakcie gry, każda ma własny cooldown):
-///   1. TARCZA     - prawy kontroler staje się drugą tarczą na kilka sekund,
-///   2. LECZENIE   - zamek odzyskuje część HP (domyślnie 25%),
-///   3. ZNISZCZENIE - znikają wszyscy wrogowie (katapulty, armaty, łucznicy).
-///
-/// Sterowanie (prawy kontroler): B (Vive: kliknięcie trackpada) = następna zdolność, chwyt (grip) = użyj wybranej.
-/// W symulatorze: przytrzymaj Spację, potem 2 (B) i G (grip). Test z klawiatury: V = następna, B = użyj.
-/// Powieś na "XR Origin (VR)" albo na dowolnym obiekcie. Małe okno wyboru nad prawą ręką tworzy się samo (AbilityPanel).
 public class AbilityManager : MonoBehaviour
 {
     public const int Count = 3;
     public static readonly string[] Names = { "TARCZA", "LECZENIE", "ZNISZCZENIE" };
 
     [Header("Referencje (puste = znajdzie samo)")]
-    public Transform rightController;        // obiekt "XR Controller Right"
-    public ShieldBlocker shieldTemplate;     // lewa tarcza; z niej powstaje druga
+    public Transform rightController;        
+    public ShieldBlocker shieldTemplate;     
     public CastleHealth castle;
     public EnemySpawner enemySpawner;
     public Camera head;
@@ -27,7 +19,7 @@ public class AbilityManager : MonoBehaviour
     public float shieldCooldown = 30f;
 
     [Header("2. Leczenie zamku")]
-    [Range(0f, 1f)] public float healFraction = 0.25f;   // ułamek maksymalnego HP
+    [Range(0f, 1f)] public float healFraction = 0.25f;   
     public float healCooldown = 30f;
 
     [Header("3. Zniszczenie wszystkich wrogów")]
@@ -67,7 +59,7 @@ public class AbilityManager : MonoBehaviour
 
     bool GameActive { get { return GameManager.Instance != null && GameManager.Instance.IsPlaying; } }
 
-    // ------------------------------------------------------------ start
+  
 
     void Awake()
     {
@@ -105,8 +97,8 @@ public class AbilityManager : MonoBehaviour
     void OnEnable()
     {
         cycle = Resolve(cycleAction, "AbilityCycle", out ownsCycle,
-                        "<XRController>{RightHand}/secondaryButton",   // Oculus/Quest: B
-                        "<XRController>{RightHand}/trackpadClicked",   // HTC Vive: kliknięcie trackpada
+                        "<XRController>{RightHand}/secondaryButton",   
+                        "<XRController>{RightHand}/trackpadClicked",   
                         "<Keyboard>/v");
         use = Resolve(useAction, "AbilityUse", out ownsUse,
                       "<XRController>{RightHand}/gripButton", "<Keyboard>/b");
@@ -150,7 +142,7 @@ public class AbilityManager : MonoBehaviour
         a = null;
     }
 
-    // ------------------------------------------------------------ pętla
+   
 
     void Update()
     {
@@ -180,10 +172,10 @@ public class AbilityManager : MonoBehaviour
         Use(Selected);
     }
 
-    /// Wybiera zdolność (0 = tarcza, 1 = leczenie, 2 = zniszczenie).
+
     public void Select(int index) { Selected = Mathf.Clamp(index, 0, Count - 1); }
 
-    /// Używa zdolności, jeśli jest gotowa. Zwraca true, gdy się udało.
+
     public bool Use(int index)
     {
         if (!GameActive || index < 0 || index >= Count) return false;
@@ -210,7 +202,7 @@ public class AbilityManager : MonoBehaviour
         return true;
     }
 
-    // ------------------------------------------------------------ zdolności
+    
 
     bool StartShield()
     {
@@ -221,7 +213,6 @@ public class AbilityManager : MonoBehaviour
         secondShield = Instantiate(shieldTemplate.gameObject, rightController);
         secondShield.name = "Shield (prawa ręka)";
 
-        // ten sam rozmiar w świecie co lewa tarcza, mimo odbicia lustrzanego (ujemna skala) prawego kontrolera
         Vector3 parent = rightController.lossyScale;
         Vector3 template = shieldTemplate.transform.lossyScale;
         if (Mathf.Abs(parent.x) > 1e-5f && Mathf.Abs(parent.y) > 1e-5f && Mathf.Abs(parent.z) > 1e-5f)

@@ -1,15 +1,12 @@
 using UnityEngine;
 
-/// Ogranicza ruch gracza do prostokąta (np. tylko przed zamkiem).
-/// Działa zarówno na ruch XR Origin (locomotion), jak i na fizyczne chodzenie po pokoju:
-/// jeśli głowa wyjdzie poza obszar, XR Origin jest cofany.
-/// Powieś na XR Origin (VR). Rozmiar podawany jest w jednostkach ŚWIATA (przy gigancie 8x: 1 m w pokoju = 8 jednostek).
+
 public class MovementLimiter : MonoBehaviour
 {
-    public Transform xrOrigin;      // puste = ten obiekt
-    public Camera head;             // puste = Camera.main
-    public Transform areaCenter;    // puste = pozycja startowa gracza
-    public Vector2 size = new Vector2(30f, 20f);   // szerokość (X) i głębokość (Z) obszaru
+    public Transform xrOrigin;      
+    public Camera head;             
+    public Transform areaCenter;    
+    public Vector2 size = new Vector2(30f, 20f);   
 
     Vector3 startPos;
     float startYaw;

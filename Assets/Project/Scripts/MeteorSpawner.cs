@@ -1,29 +1,28 @@
 using UnityEngine;
 
-/// Spuszcza meteoryty pod kątem na zamek, tylko z kierunku, w którym stoi gracz.
-/// Ilość na minutę rośnie z każdą falą (GameManager.CurrentMeteorsPerMinute). Powieś na "Spawner".
+
 public class MeteorSpawner : MonoBehaviour
 {
     public CastleHealth castle;
-    public GameObject meteorPrefab;       // opcjonalnie (ze Rigidbody lub bez)
+    public GameObject meteorPrefab;       
 
     [Header("Tor lotu")]
     public float spawnHeight = 200f;
-    public float horizontalDistance = 300f; // kąt spadania = atan(wysokość / odległość)
+    public float horizontalDistance = 300f; 
     public float speed = 45f;
     [Range(0f, 1f)] public float impactSpread = 0.6f;
 
     [Header("Kierunek (przed zamkiem)")]
     public bool facePlayer = true;
-    public Transform facingTarget;        // puste = Main Camera
-    public float arcCenterAngle = 0f;     // używane tylko gdy facePlayer = false
+    public Transform facingTarget;        
+    public float arcCenterAngle = 0f;     
     public float arcWidth = 120f;
 
     [Header("Wygląd / obrażenia")]
     public float scale = 6f;
     public float damage = 15f;
     public Color color = new Color(1f, 0.45f, 0.1f);
-    public bool fireTrail = true;         // smuga ognia za meteorytem
+    public bool fireTrail = true;         
 
     float timer = 3f;
 

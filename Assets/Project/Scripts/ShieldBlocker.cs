@@ -1,11 +1,6 @@
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 
-/// Powieś na obiekcie Shield (dziecko XR Controller Left).
-/// - blokuje pociski (wymaga Collidera, NIE trigger),
-/// - wibruje kontrolerem przy zablokowaniu pocisku (HapticImpulsePlayer z kontrolera),
-/// - jeśli w tarczy nie ma żadnego użytecznego collidera, sam dopasowuje Box Collider do modelu.
-/// Rigidbody (kinematic) dodaje się automatycznie.
 [RequireComponent(typeof(Rigidbody))]
 public class ShieldBlocker : MonoBehaviour
 {
@@ -38,20 +33,18 @@ public class ShieldBlocker : MonoBehaviour
         ApplyOpacity();
     }
 
-    /// Robi materiały tarczy półprzezroczystymi (kopie materiałów tylko dla tej tarczy, assety zostają bez zmian).
-    /// Uwaga do builda na gogle: ustaw też w materiałach Wood/Metal "Surface Type = Transparent" w Inspectorze,
-    /// żeby Unity na pewno dołączył wariant shadera.
+   
     void ApplyOpacity()
     {
         if (opacity >= 0.999f) return;
 
         foreach (var r in GetComponentsInChildren<Renderer>(true))
         {
-            foreach (var m in r.materials)   // .materials tworzy kopie przypisane do tego renderera
+            foreach (var m in r.materials)   
             {
                 if (m == null) continue;
 
-                if (m.HasProperty("_Surface"))   // URP: Surface Type -> Transparent (Alpha)
+                if (m.HasProperty("_Surface"))   
                 {
                     m.SetOverrideTag("RenderType", "Transparent");
                     m.SetFloat("_Surface", 1f);
@@ -84,7 +77,7 @@ public class ShieldBlocker : MonoBehaviour
         }
     }
 
-    // najbliższy HapticImpulsePlayer w górę hierarchii, żeby lewa tarcza wibrowała lewą ręką, a prawa prawą
+    
     HapticImpulsePlayer FindHaptics()
     {
         for (Transform t = transform; t != null; t = t.parent)
@@ -95,7 +88,7 @@ public class ShieldBlocker : MonoBehaviour
         return null;
     }
 
-    /// Wywoływane przez Projectile po zablokowaniu pocisku.
+   
     public void OnBlocked(float damage)
     {
         if (haptics != null)

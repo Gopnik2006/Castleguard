@@ -1,8 +1,5 @@
 using UnityEngine;
 
-/// Pocisk: kula (katapulta/armata), strzała (łucznik) albo meteoryt.
-/// Oprócz zwykłych kolizji sprawdza całą trasę lotu między klatkami fizyki (SphereCast),
-/// dzięki czemu szybki pocisk nie przelatuje przez cienką tarczę.
 [RequireComponent(typeof(Rigidbody))]
 public class Projectile : MonoBehaviour
 {
@@ -10,10 +7,10 @@ public class Projectile : MonoBehaviour
     public float lifetime = 25f;
     public GameObject hitEffect;
     [Range(0.1f, 1f)] public float sweepRadiusFactor = 0.5f;
-    public float effectSize = 3f;          // wielkość efektów cząsteczkowych przy trafieniu
-    public bool alignToVelocity;           // strzały: obracaj w kierunku lotu
+    public float effectSize = 3f;          
+    public bool alignToVelocity;           
 
-    public static bool LogHits = false;    // true = wypisuje w Console, w co trafił pocisk
+    public static bool LogHits = false;    
 
     Rigidbody rb;
     Vector3 lastPos;
@@ -41,7 +38,6 @@ public class Projectile : MonoBehaviour
         return p;
     }
 
-    /// Strzała: długi, cienki pocisk obracany zgodnie z kierunkiem lotu. 'length' = długość strzały.
     public static Projectile SpawnArrow(GameObject prefab, Vector3 position, float length, Color color, float damage)
     {
         GameObject go;

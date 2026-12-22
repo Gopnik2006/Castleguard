@@ -4,15 +4,12 @@ using UnityEngine.SceneManagement;
 
 public enum GameState { Ready, Playing, Paused, Won, Lost }
 
-/// Stan gry, system fal i rosnącej trudności, wynik, pauza, reset. Powieś na pustym obiekcie "Game Manager".
-/// Wygrana = przetrwanie wszystkich fal (domyślnie 6 x 20 s = 2 minuty). Przegrana = HP zamku 0.
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
-    // Wartości STARTOWE z menu (fala 1). Są static, więc przeżywają reset sceny.
-    public static int EnemyCount = 2;       // katapulty + armaty
-    public static int ArcherCount = 1;      // łucznicy (strzały)
+    public static int EnemyCount = 2;       
+    public static int ArcherCount = 1;      
     public static int MeteorsPerMinute = 6;
 
     public CastleHealth castle;
@@ -43,7 +40,6 @@ public class GameManager : MonoBehaviour
     public float TotalTime { get { return totalWaves * waveDuration; } }
     public float TimeLeft { get { return Mathf.Max(0f, TotalTime - Elapsed); } }
 
-    // aktualne wartości (start z menu + przyrost za każdą falę)
     public int CurrentEnemies { get { return Mathf.Min(maxEnemies, EnemyCount + (CurrentWave - 1) * enemiesPerWave); } }
     public int CurrentArchers { get { return Mathf.Min(maxArchers, ArcherCount + (CurrentWave - 1) * archersPerWave); } }
     public int CurrentMeteorsPerMinute

@@ -1,24 +1,20 @@
 using UnityEngine;
 
-/// Katapulta, armata albo łucznik. Strzela po paraboli tak, żeby pocisk doleciał w zamek po 'flightTime' sekundach.
-/// Z każdą falą strzela szybciej (GameManager.Difficulty).
-/// Po 'shotsBeforeLeave' strzałach przestaje strzelać i jest oznaczony jako Finished
-/// (EnemySpawner usuwa go i stawia nowego).
 public class EnemyLauncher : MonoBehaviour
 {
     public CastleHealth target;
-    public Transform muzzle;              // miejsce wylotu pocisku (opcjonalnie); puste = góra modelu
-    public GameObject projectilePrefab;   // puste = zwykła kula albo prosta strzała
+    public Transform muzzle;             
+    public GameObject projectilePrefab;   
 
     [Header("Rodzaj pocisku")]
-    public bool arrow;                    // true = łucznik (strzała obracana w kierunku lotu)
+    public bool arrow;                    
 
     [Header("Strzelanie")]
-    public float flightTime = 3f;         // armata ~2, katapulta ~4, łucznik ~1.4
+    public float flightTime = 3f;         
     public Vector2 fireInterval = new Vector2(4f, 8f);
     [Range(0f, 1f)] public float aimSpread = 0.5f;
     public float damage = 5f;
-    public float projectileScale = 3f;    // kula: średnica, strzała: długość
+    public float projectileScale = 3f;    
     public Color projectileColor = Color.black;
 
     [Header("Limit strzałów")]
@@ -53,7 +49,7 @@ public class EnemyLauncher : MonoBehaviour
         Vector3 start = muzzle != null ? muzzle.position : transform.TransformPoint(fallbackMuzzleLocal);
         Vector3 aim = target.Center + Random.insideUnitSphere * target.Radius * aimSpread;
 
-        // v = d/t - 0.5 * g * t
+      
         Vector3 velocity = (aim - start) / flightTime - 0.5f * Physics.gravity * flightTime;
 
         Projectile p = arrow
@@ -67,7 +63,7 @@ public class EnemyLauncher : MonoBehaviour
         if (shotsFired >= shotsBeforeLeave) Finished = true;
     }
 
-    // gdy nie ustawiono Muzzle: góra modelu, lekko do przodu (w stronę zamku)
+  
     Vector3 ComputeFallbackMuzzle()
     {
         var renderers = GetComponentsInChildren<Renderer>();

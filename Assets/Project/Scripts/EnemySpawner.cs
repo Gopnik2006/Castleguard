@@ -1,24 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// Ustawia na terenie katapulty/armaty i łuczników (liczby z GameManager: start z menu + przyrost za fale)
-/// w kole o wybranym środku i promieniu. Gdy wróg odda swoje strzały, znika i pojawia się nowy.
-/// Powieś na pustym obiekcie "Spawner". Środek koła = Spawn Area (puste = ten obiekt).
 public class EnemySpawner : MonoBehaviour
 {
     public CastleHealth castle;
-    public GameObject catapultPrefab;   // opcjonalnie: prefab z komponentem EnemyLauncher
-    public GameObject cannonPrefab;     // opcjonalnie
-    public GameObject archerPrefab;     // opcjonalnie
+    public GameObject catapultPrefab;   
+    public GameObject cannonPrefab;     
+    public GameObject archerPrefab;     
 
     [Header("Obszar spawnu")]
-    public Transform spawnArea;         // środek koła; puste = ten obiekt
+    public Transform spawnArea;         
     public float spawnRadius = 60f;
-    public float innerRadius = 0f;      // martwa strefa w środku (0 = cały krąg)
-    public float minSpacing = 15f;      // minimalna odległość między wrogami
+    public float innerRadius = 0f;      
+    public float minSpacing = 15f;      
 
     [Header("Cykl życia wroga")]
-    public int shotsPerEnemy = 5;       // katapulty i armaty
+    public int shotsPerEnemy = 5;       
     public int shotsPerArcher = 8;
     public float leaveDelay = 1.5f;
 
@@ -28,7 +25,7 @@ public class EnemySpawner : MonoBehaviour
     readonly List<EnemyLauncher> heavy = new List<EnemyLauncher>();
     readonly List<EnemyLauncher> archers = new List<EnemyLauncher>();
     int heavyTotal;
-    float spawnResumeTime;              // do tego czasu nie pojawiają się nowi wrogowie (po zdolności "zniszcz wszystkich")
+    float spawnResumeTime;              
 
     Vector3 Center { get { return spawnArea != null ? spawnArea.position : transform.position; } }
 
@@ -45,15 +42,14 @@ public class EnemySpawner : MonoBehaviour
         Cleanup(heavy);
         Cleanup(archers);
 
-        if (Time.time < spawnResumeTime) return;   // chwila spokoju po zniszczeniu wszystkich wrogów
+        if (Time.time < spawnResumeTime) return;   
 
         bool ready = gm.State == GameState.Ready;
         Maintain(heavy, ready ? 0 : gm.CurrentEnemies, SpawnHeavy);
         Maintain(archers, ready ? 0 : gm.CurrentArchers, SpawnArcher);
     }
 
-    /// Niszczy wszystkich wrogów na scenie (katapulty, armaty, łuczników) i wstrzymuje pojawianie się nowych
-    /// na 'respawnDelay' sekund. Zwraca liczbę zniszczonych wrogów. Pociski, które już lecą, nie są usuwane.
+
     public int DestroyAllEnemies(float respawnDelay)
     {
         int count = 0;
@@ -73,7 +69,7 @@ public class EnemySpawner : MonoBehaviour
         return count;
     }
 
-    // usuń wrogów, którzy skończyli strzelać (model znika po chwili)
+    
     void Cleanup(List<EnemyLauncher> list)
     {
         for (int i = list.Count - 1; i >= 0; i--)
@@ -156,7 +152,7 @@ public class EnemySpawner : MonoBehaviour
             if (launcher == null)
             {
                 launcher = go.AddComponent<EnemyLauncher>();
-                ApplyHeavyDefaults(launcher, cannon);   // prefab bez własnego EnemyLauncher dostaje typowe wartości
+                ApplyHeavyDefaults(launcher, cannon);   
             }
         }
         else
@@ -227,7 +223,7 @@ public class EnemySpawner : MonoBehaviour
         return launcher;
     }
 
-    // typowe wartości katapulty / armaty (używane dla modeli zastępczych i prefabów bez własnego EnemyLauncher)
+  
     static void ApplyHeavyDefaults(EnemyLauncher launcher, bool cannon)
     {
         launcher.flightTime = cannon ? 2.2f : 3.8f;
@@ -243,7 +239,7 @@ public class EnemySpawner : MonoBehaviour
         launcher.fireInterval = new Vector2(1.5f, 3.2f);
         launcher.aimSpread = 0.7f;
         launcher.damage = 2f;
-        launcher.projectileScale = 5f;   // długość strzały
+        launcher.projectileScale = 5f;   
         launcher.projectileColor = new Color(0.55f, 0.4f, 0.2f);
     }
 
@@ -277,7 +273,6 @@ public class EnemySpawner : MonoBehaviour
         return launcher;
     }
 
-    // koło spawnu widoczne na scenie (zaznacz obiekt Spawner)
     void OnDrawGizmosSelected()
     {
         Vector3 c = Center;

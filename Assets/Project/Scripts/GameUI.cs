@@ -5,19 +5,13 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 
-/// Cały interfejs VR budowany w kodzie:
-///  - HUD: HP zamka (pasek), numer fali, czas do wygranej, bloki, przycisk pauzy,
-///  - baner "FALA n" przy każdej nowej fali,
-///  - menu (Ready/Pauza): suwaki wartości startowych, START/WZNÓW, RESET,
-///  - ekran końca gry (ZWYCIĘSTWO / GAME OVER): statystyki, wynik, rekord, RESET.
-/// Powieś na pustym obiekcie "GameUI".
 public class GameUI : MonoBehaviour
 {
-    public Transform xrOrigin;                    // puste = root kamery
-    public Camera playerCamera;                   // puste = Camera.main
+    public Transform xrOrigin;                    
+    public Camera playerCamera;                   
     public CastleHealth castle;
-    public float distance = 2f;                   // odległość panelu od głowy (mnożona przez skalę giganta)
-    public InputActionReference toggleMenuAction; // opcjonalnie: przycisk Menu na kontrolerze
+    public float distance = 2f;                   
+    public InputActionReference toggleMenuAction; 
 
     Font font;
     Canvas canvas;
@@ -105,9 +99,8 @@ public class GameUI : MonoBehaviour
         enemyLabel.text = "Katapulty i armaty na starcie: " + GameManager.EnemyCount;
         archerLabel.text = "Łucznicy na starcie: " + GameManager.ArcherCount;
         meteorLabel.text = "Meteoryty na minutę (start): " + GameManager.MeteorsPerMinute;
-        heightLabel.text = "Wysokość gracza: " + Mathf.RoundToInt(PlayerHeightCalibrator.TargetHeight * 100f) + " cm   (A / X / Menu = ustaw)";
+        heightLabel.text = "Wysokość gracza: " + Mathf.RoundToInt(PlayerHeightCalibrator.TargetHeight * 100f) + " cm";
 
-        // baner fali: znika płynnie
         if (bannerTimer > 0f)
         {
             bannerTimer -= Time.unscaledDeltaTime;
@@ -159,7 +152,7 @@ public class GameUI : MonoBehaviour
             "Rekord: " + Mathf.Max(GameManager.BestScore, gm.Score);
     }
 
-    /// Ustawia panel ponownie przed graczem (wywoływane po kalibracji wysokości).
+
     public void RefreshPlacement()
     {
         if (canvas != null) PlaceInFront();
@@ -181,8 +174,6 @@ public class GameUI : MonoBehaviour
         canvas.transform.localScale = Vector3.one * 0.0015f * s;
     }
 
-    // ---------------------------------------------------------------- budowanie UI
-
     void BuildUI()
     {
         var go = new GameObject("VR Game Canvas", typeof(RectTransform));
@@ -193,7 +184,7 @@ public class GameUI : MonoBehaviour
         var rt = go.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(800f, 640f);
 
-        // --- HUD (zawsze widoczny)
+
         hpText = MakeText(rt, "", 24, V(0f, 0.92f), V(0.31f, 1f), TextAnchor.MiddleLeft);
         waveText = MakeText(rt, "", 26, V(0.31f, 0.92f), V(0.50f, 1f), TextAnchor.MiddleCenter);
         timerText = MakeText(rt, "", 26, V(0.50f, 0.92f), V(0.70f, 1f), TextAnchor.MiddleCenter);
@@ -208,7 +199,7 @@ public class GameUI : MonoBehaviour
         var pause = MakeButton(rt, "II", V(0.87f, 0.92f), V(1f, 1f), () => GameManager.Instance.Pause(), out unused);
         pauseButton = pause.gameObject;
 
-        // --- Menu (Ready / Pauza)
+
         var menu = MakeRect("Menu", rt, V(0f, 0f), V(1f, 0.85f));
         menu.gameObject.AddComponent<Image>().color = PanelColor;
         menuPanel = menu.gameObject;
@@ -227,11 +218,15 @@ public class GameUI : MonoBehaviour
         MakeSlider(menu, V(0.05f, 0.395f), V(0.95f, 0.46f), 0, 30, GameManager.MeteorsPerMinute,
                    v => GameManager.MeteorsPerMinute = (int)v);
 
-        // wysokość gracza w cm; sama wartość jest tylko zapamiętywana, ustawia ją przycisk A / X na kontrolerze
         heightLabel = MakeText(menu, "", 24, V(0.05f, 0.295f), V(0.95f, 0.385f), TextAnchor.MiddleLeft);
         MakeSlider(menu, V(0.05f, 0.23f), V(0.95f, 0.295f), 100, 220,
                    Mathf.RoundToInt(PlayerHeightCalibrator.TargetHeight * 100f),
-                   v => PlayerHeightCalibrator.TargetHeight = v / 100f);
+                   v =>
+                   {
+                       PlayerHeightCalibrator.TargetHeight = v / 100f;
+                       var cal = FindFirstObjectByType<PlayerHeightCalibrator>();
+                       if (cal != null) cal.ApplyLive();  
+                   });
 
         var primary = MakeButton(menu, "START", V(0.05f, 0.03f), V(0.48f, 0.2f),
                                  () => GameManager.Instance.StartOrResume(), out primaryLabel);

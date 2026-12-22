@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 
-/// Powieś na obiekcie zamku (zamok). Zamek musi mieć Collidery (na nim lub dzieciach).
 public class CastleHealth : MonoBehaviour
 {
     public float maxHealth = 100f;
@@ -37,7 +36,7 @@ public class CastleHealth : MonoBehaviour
         OnHealthChanged?.Invoke(Current, maxHealth);
     }
 
-    /// Leczy zamek (nie powyżej maxHealth). Nie wskrzesza zamku z 0 HP.
+   
     public void Heal(float amount)
     {
         if (Current <= 0f || amount <= 0f) return;

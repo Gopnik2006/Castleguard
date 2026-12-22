@@ -1,8 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// Małe, kwadratowe okno wyboru zdolności nad prawą ręką (tworzy je AbilityManager).
-/// Pokazuje 3 zdolności, zaznaczoną ramką, oraz cooldowny. Widoczne tylko w trakcie gry.
+
 [RequireComponent(typeof(AbilityManager))]
 public class AbilityPanel : MonoBehaviour
 {
@@ -11,7 +10,7 @@ public class AbilityPanel : MonoBehaviour
     [Tooltip("Bok kwadratu (w metrach gracza).")]
     public float panelSize = 0.13f;
 
-    const float Px = 300f;   // rozmiar kwadratu w pikselach canvasu
+    const float Px = 300f;   
 
     static readonly Color Ready = new Color(0.25f, 0.75f, 0.35f, 1f);
     static readonly Color Charging = new Color(0.8f, 0.55f, 0.15f, 1f);
@@ -51,7 +50,7 @@ public class AbilityPanel : MonoBehaviour
         if (canvas.gameObject.activeSelf != show) canvas.gameObject.SetActive(show);
         if (!show) return;
 
-        // nad prawą ręką, obrócone w stronę głowy (pionowo)
+        
         float s = Mathf.Max(0.0001f, mgr.Head.transform.root.lossyScale.y);
         Vector3 pos = mgr.RightController.position + Vector3.up * heightAboveHand * s;
         Vector3 dir = pos - mgr.Head.transform.position;
@@ -104,8 +103,6 @@ public class AbilityPanel : MonoBehaviour
         }
     }
 
-    // ---------------------------------------------------------------- budowanie
-
     void Build()
     {
         var go = new GameObject("Okno zdolności", typeof(RectTransform));
@@ -126,7 +123,6 @@ public class AbilityPanel : MonoBehaviour
 
             var row = MakeRect("Zdolność " + (i + 1), rt, new Vector2(10f / Px, bottom), new Vector2(1f - 10f / Px, top));
 
-            // żółta ramka zaznaczenia (widoczna tylko dla wybranej zdolności)
             border[i] = row.gameObject.AddComponent<Image>();
             border[i].color = new Color(1f, 0.85f, 0.2f, 1f);
 
